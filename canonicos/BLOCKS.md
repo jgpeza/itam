@@ -1,8 +1,8 @@
 # BLOCKS.md — Plan de bloques
 
-**Versión:** 1.0
+**Versión:** 1.1
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño
+**Cierre de:** B1-Puesta en marcha
 
 > Plan de bloques de alcance acotado (metodología §5). Cada bloque cierra con entregable
 > validado o configuración funcional, y con el ritual de canónicos (§10). El orden respeta:
@@ -19,7 +19,7 @@
 | Bloque | Nombre | Estado |
 |---|---|---|
 | B0 | Diseño | **Cerrado** |
-| B1 | Puesta en marcha y modelo de datos | Pendiente |
+| B1 | Puesta en marcha y modelo de datos | **Cerrado** |
 | B2 | Roles, permisos y usuarios | Pendiente |
 | B3 | Flujo de asignación | Pendiente |
 | B4 | Flujo de devolución | Pendiente |
@@ -49,6 +49,15 @@
 **Depende de:** nada (primer bloque de implementación).
 **Entrega a B2/B3/B5:** el modelo base sobre el que se configura todo lo demás.
 **Cierre cuando:** el modelo está cargado y validado con unos activos de prueba. Definir cómo se modela el contrato en Snipe-IT (M-011).
+
+**✓ CERRADO (B1).** Universo construido y validado en Snipe-IT v8.7.0 (Basic Hosting mensual, D-040):
+- Empresas propietarias (5); categorías (4, con propiedad "requiere borrado" por diseño, D-008); estados (8 status labels, SPECS §6); fabricantes (Fase 1); arrendadoras como Suppliers (3; solo Dell Leasing Mexico en Fase 1).
+- Arrendamiento (M-011 resuelto, D-042/D-043): Supplier nativo + fieldset "Arrendamiento" (Modalidad, Contrato lista de 39 contratos DLM, Vencimiento).
+- Modelos específicos (31, D-045) por import CSV con fieldset colgado (D-046).
+- Ubicaciones internas (9, D-048); áreas/Departments (15, planas con jerarquía en el nombre, D-049).
+- **Validado con evidencia:** activo de prueba con contrato; búsqueda/filtro por contrato funcionando (requisito central del arrendamiento demostrado).
+- Empresa como atributo sin FMCS (M-005 resuelto, D-041). Nomenclatura Title Case (D-047).
+**Pendientes que pasan a otros bloques:** Manager de áreas → B2 (requiere usuarios); reporte de vencimientos por rango → B7; carga de ~2000 activos → B5. Deudas nuevas: M-012, M-013, M-014, M-015.
 
 ---
 
@@ -130,4 +139,4 @@ Replica para servidores y equipos de red (inventario más estático). Disparo de
 
 ---
 
-*BLOCKS.md v1.0 — Cierre de B0-Diseño. Se actualiza al cerrar cada bloque.*
+*BLOCKS.md v1.1 — Actualizado al cierre de B1. Se actualiza al cerrar cada bloque.*

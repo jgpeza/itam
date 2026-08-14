@@ -1,8 +1,8 @@
 # MAINTENANCE.md — Backlog de pendientes
 
-**Versión:** 1.0
+**Versión:** 1.1
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño
+**Cierre de:** B0-Diseño · **Actualizado:** B1-Puesta en marcha
 
 > Backlog de hallazgos y pendientes identificados pero NO resueltos (metodología §9).
 > Formato de item: M-NNN, título, categoría, severidad, descripción, bloque donde se detectó, estado.
@@ -57,7 +57,7 @@
 - **Severidad:** baja
 - **Detectado en:** B0-Diseño
 - **Descripción:** Definir en el bloque de configuración si se usa el "full company support" de Snipe-IT para que cada empresa vea solo sus activos, o si la empresa propietaria es solo un atributo de reporte y todo Infraestructura ve todo. Ver D-028, SPECS §5.5.
-- **Estado:** abierto
+- **Estado:** **resuelto en B1** — se adoptó Basic Company Support (empresa como atributo, sin FMCS). Ver D-041.
 
 ---
 
@@ -117,8 +117,48 @@
 - **Severidad:** media
 - **Detectado en:** B0-Diseño
 - **Descripción:** El contrato de arrendamiento es una entidad de catálogo (D-037), pero el concepto de "contrato" no es tan nativo en Snipe-IT como ubicación o empresa. Definir en el bloque de configuración (B1) cómo se modela exactamente (campos nativos de arrendamiento del activo, campos personalizados, o una entidad auxiliar) para que el reporte de vencimientos por contrato funcione. Ver D-032, D-037, SPECS §5.9.
+- **Estado:** **resuelto en B1** — arrendadora=Supplier nativo; modalidad/contrato/vencimiento=fieldset de campos personalizados; contrato como atributo de agrupación (no entidad). Ver D-042, D-043. Deuda residual sobre ciclo de vida del contrato: M-013.
+
+---
+
+## M-012 — Causa de pérdida (robo/extravío) y acta como artefacto en la rama de daño/pérdida
+
+- **Categoría:** pendiente de definición / deuda de diseño
+- **Severidad:** media
+- **Detectado en:** B1 (configuración de estados)
+- **Descripción:** El estado "Extraviado" (SPECS §6) cubre robo y extravío por igual (misma situación custodial, ver D-050). La distinción robo vs. extravío es de **causa**, no de estado, y debe modelarse en la rama de daño/pérdida (SPECS §8.6, D-019) como atributo del **evento de pérdida**, junto con los datos del trámite de seguro. Además, el **acta ante autoridades** (que el empleado levanta como requisito del seguro en caso de robo) es un **artefacto nuevo** no contemplado en el catálogo de SPECS §10: a diferencia de los demás, no lo genera ni firma TI — es un documento externo que TI **resguarda** adjunto al activo (P4/P5). Definir en **B4**: (1) registro de causa de pérdida robo/extravío en el evento; (2) alta del "acta de robo/pérdida" en SPECS §10 como documento externo resguardado. Relacionado con M-004 (reparto de responsabilidades en daño/pérdida, RH/seguro).
 - **Estado:** abierto
 
 ---
 
-*MAINTENANCE.md v1.0 — Cierre de B0-Diseño. Los items no se borran; se marcan resueltos. Se agregan con aprobación del responsable.*
+## M-013 — El contrato como campo de lista no modela su ciclo de vida (entidad-contrato como mejora futura)
+
+- **Categoría:** deuda de diseño / alcance futuro
+- **Severidad:** baja (para el requisito actual)
+- **Detectado en:** B1 (modelado de arrendamiento)
+- **Descripción:** El contrato se modela como campo personalizado tipo lista (D-042/D-043), suficiente para el requisito real (saber a qué contrato pertenece cada activo, filtrable). Pero un campo de lista **no modela el ciclo de vida del contrato**: (1) no distingue vigente/vencido/archivado (los vencidos se acumulan en la lista o, si se quitan, los activos históricos quedan huérfanos); (2) el alta de contrato nuevo es editar una lista de texto; (3) no hay relación estructural contrato↔arrendadora (correlación por convención). También: el **vencimiento se repite por activo** (redundancia; no hay entidad de donde derivarlo). Nada de esto afecta el requisito de hoy. **Reevaluar** una entidad-contrato (o sincronización vía API desde el sistema propio de contratos del usuario) **ante disparadores**: (a) vencimientos en volumen que exijan gestión de estado del contrato; (b) primer contrato multi-arrendador; (c) automatización de conciliación contra facturación. La mitigación de la redundancia del vencimiento probablemente pase por API, no por reestructurar el modelo hoy (P6).
+- **Estado:** abierto
+
+---
+
+## M-014 — El fieldset de arrendamiento se asigna por modelo, no universalmente (riesgo de modelos sin fieldset)
+
+- **Categoría:** deuda de diseño / verificación pendiente
+- **Severidad:** media
+- **Detectado en:** B1 (modelos + campos personalizados)
+- **Descripción:** Snipe-IT asigna los fieldsets **a nivel de modelo** (un fieldset por modelo), y **no existe** forma nativa de asignarlo universalmente ni por categoría: no hay bulk edit de modelos, la casilla "Automatically add this to every new fieldset" solo aplica a **fieldsets** futuros (no a modelos), y el import de modelos no acepta columna de fieldset (todo verificado). Consecuencia: un **modelo nuevo creado en el futuro puede quedar sin el fieldset "Arrendamiento"**, y sus activos no mostrarían contrato/vencimiento — quedando **invisibles al reporte de renovaciones** (dolor central) sin dar error. Contradice P3 (el sistema no impide el fallo; depende de disciplina). **Mitigaciones:** (1) modelos creados controladamente en B1/B5 con su fieldset; (2) **regla operativa del ITAM** (B2): todo modelo nuevo se crea con el fieldset "Arrendamiento"; (3) **reporte detectivo (B7)**: "activos sin modalidad/contrato/vencimiento" que cace modelos creados sin fieldset antes de que causen daño. La red detectiva (3) es la mejor aproximación a P3 que la herramienta permite. Reevaluar vía API si el goteo de modelos nuevos se vuelve significativo.
+- **Estado:** abierto
+
+---
+
+## M-015 — Bug del formulario de creación manual de activos: "Checkout to" exige usuario
+
+- **Categoría:** verificación pendiente
+- **Severidad:** baja
+- **Detectado en:** B1 (activo de prueba)
+- **Descripción:** En el formulario web de **creación manual** de activos, el bloque "Checkout to" viene con "User" preseleccionado y, si se interactúa con él, exige un usuario obligatorio aunque el status sea deployable ("En almacén") — impidiendo crear el activo sin asignar. Es un bug de formulario conocido (histórico en varias versiones), no comportamiento de diseño. **Rodeo confirmado en la instancia:** crear el activo **sin tocar en absoluto** el switch de "Checkout to" permite guardar sin asignar. **No afecta la carga real** (B5 es por import CSV, que crea activos "En almacén" sin exigir checkout). Relevante solo para el ITAM cuando cree activos sueltos a mano. Registrado para que no sorprenda.
+- **Estado:** abierto
+
+---
+
+*MAINTENANCE.md v1.1 — Actualizado en B1. Últimos IDs: M-015. Los items no se borran; se marcan resueltos. Se agregan con aprobación del responsable.*

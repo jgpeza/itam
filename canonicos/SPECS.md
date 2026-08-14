@@ -1,6 +1,6 @@
 # SPECS.md — Especificación y diseño del sistema de gestión de activos de TI
 
-**Versión:** 1.2
+**Versión:** 1.3
 **Estado:** Vigente
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
 **Cierre de:** B0-Diseño
@@ -204,6 +204,8 @@ No todos los equipos están arrendados; los que sí, deben identificarse por su 
 
 Este dato habilita el **reporte de vencimientos próximos**: qué equipos vencen su arrendamiento en los próximos meses, insumo clave para planear/coordinar renovaciones y para saber qué reunir de cara a una devolución a la arrendadora — justo lo que hoy obliga a "correr a investigar". Snipe-IT maneja campos de arrendamiento/vencimiento de forma nativa; lo que no alcance, se añade como campo personalizado.
 
+> **Implementación B1 (D-042):** arrendadora → **Supplier nativo** de Snipe-IT (Supplier = arrendadora/quien factura, no distribuidor). Modalidad, Contrato y Vencimiento → **campos personalizados** en el fieldset "Arrendamiento", colgado de todos los modelos de cómputo. Contrato = lista predefinida con los identificadores reales (D-044). El vencimiento se captura por activo (mismo valor para todos los del contrato; carga por CSV/bulk edit). Validado en B1: búsqueda/filtro por contrato funcionando.
+
 ### 5.8 Catálogo de áreas (jerárquico, ver D-035)
 
 Los equipos pueden asignarse a **áreas** como custodio (monitores en espacios de trabajo de Contabilidad, servidores a cargo de la subárea Redes, etc.). Las áreas se modelan en **un solo catálogo jerárquico** (empresa → área → subárea):
@@ -220,13 +222,15 @@ Reglas:
 - Cada nodo que pueda ser custodio tiene un **responsable titular fijo** (atributo del nodo): la persona que firma la carta de resguardo por esa área. Al asignar a un área, el sistema deriva el responsable que firma.
 - El catálogo se carga **bajo demanda** (D-036): solo áreas con equipo efectivamente asignado, empezando por las de TI Infraestructura (fijas y conocidas), agregando áreas usuarias cuando aparezca equipo asignado. No se construye el organigrama completo de las 4 empresas por adelantado.
 
-Snipe-IT maneja catálogos jerárquicos (padre-hijo) de forma nativa, lo que soporta este árbol.
+> **Implementación B1 (D-049, matiza D-035):** la entidad nativa **Department** de Snipe-IT tiene *Manager* (= responsable titular) y se liga a Company/Location, pero es **plana** (no soporta anidamiento padre-hijo). Las áreas se implementan como **Departments planos con la jerarquía expresada en el nombre** (ej. "TI - Infraestructura - Redes ..."). Criterio de granularidad: existe un área al nivel donde hay un responsable que firma el resguardo. Las áreas de Redes/Servidores **codifican en el nombre las empresas que atienden** (nombres explícitos, no "el resto" implícito). El *Manager* se asigna cuando existan los usuarios (B2).
 
 ### 5.9 Catálogo de contratos de arrendamiento (entidad, ver D-037)
 
 El contrato de arrendamiento es una **entidad de primer nivel** (catálogo), no un texto suelto en cada activo. Cada contrato tiene: identificador, arrendadora, fechas (inicio, vencimiento), empresa titular del grupo, y sus **equipos ligados**.
 
 Beneficio: las renovaciones se planean **por contrato**, no equipo por equipo ("el contrato X vence en marzo, tiene 40 equipos, hay que decidir qué se renueva/devuelve/adquiere"). El reporte de vencimientos (§5.7) se vuelve confiable al filtrar contratos por fecha. El concepto de contrato no es tan nativo en Snipe-IT como ubicación o empresa; la implementación exacta se aterriza en el bloque de configuración.
+
+> **Implementación B1 (D-043, revisa D-037):** el detalle contractual vive en el **sistema propio del usuario** (fuente de verdad). En Snipe-IT el contrato **NO** es entidad con ficha, sino un **atributo de agrupación consultable** del activo (campo personalizado tipo lista con los identificadores reales). El "reporte de vencimientos por contrato" se obtiene filtrando activos por Contrato + Vencimiento. Deuda sobre ciclo de vida del contrato (vencer/archivar/multi-arrendador): M-013.
 
 ### 5.10 Cambio de modalidad y salidas registradas como evento (ver D-038)
 

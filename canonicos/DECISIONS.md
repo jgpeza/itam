@@ -1,8 +1,8 @@
 # DECISIONS.md — Registro de decisiones estructurales
 
-**Versión:** 1.2
+**Versión:** 1.3
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño
+**Cierre de:** B0-Diseño · **Actualizado:** B1-Puesta en marcha
 
 > Formato ADR ligero (metodología §8). Las decisiones **no se reescriben**: si una se
 > revisa, se agrega una nueva que la reemplaza, se referencian mutuamente, y la vieja
@@ -362,7 +362,7 @@
 
 ## D-035 — Catálogo de áreas jerárquico único, con responsable titular fijo por nodo
 
-**Estado:** vigente
+**Estado:** vigente · revisada en su parte jerárquica por D-049 (B1): las áreas se implementan como Departments planos con jerarquía en el nombre
 **Contexto:** Los equipos se asignan a áreas como custodio (monitores a espacios de Contabilidad/Operaciones; servidores/red a subáreas de TI Infraestructura). Hay jerarquía: empresa → área → subárea (TI → Infraestructura → Servidores/Redes/Microinformática/soporte brokers/soporte aplicaciones). De cada área hay que derivar al responsable que firma el resguardo. Una misma área de infra puede ser también área usuaria (Redes con equipo de red, y Redes con los monitores de sus puestos).
 **Decisión:** Un **solo catálogo jerárquico** de áreas (empresa → área → subárea). Cualquier nodo puede ser custodio-área. Cada nodo-custodio tiene un **responsable titular fijo** (atributo del nodo) que firma la carta de resguardo; al asignar a un área, el sistema deriva ese responsable. Una misma área actúa como custodio de infraestructura o como área usuaria según el tipo de equipo asignado — no se duplica.
 **Alternativas consideradas:** Dos catálogos separados (áreas de infraestructura vs. áreas usuarias) — descartado: una misma área puede ser ambas, se duplicaría y habría que sincronizar. Responsable variable por caso — descartado por P6 (ver D-039 para el caso de ausencia).
@@ -382,7 +382,7 @@
 
 ## D-037 — Contrato de arrendamiento como entidad de catálogo
 
-**Estado:** vigente
+**Estado:** revisada por D-043 (B1) — el contrato NO se implementa como entidad con ficha en Snipe-IT, sino como atributo de agrupación
 **Contexto:** Al ligar cada equipo arrendado a su contrato (D-032), el contrato debe existir como entidad con sus datos, no como texto suelto por activo (que se escribiría distinto y haría inútil el reporte de vencimientos).
 **Decisión:** El contrato de arrendamiento es una **entidad de primer nivel** (catálogo): identificador, arrendadora, fechas (inicio, vencimiento), empresa titular del grupo, equipos ligados. Las renovaciones se planean **por contrato** (no equipo por equipo). 
 **Alternativas consideradas:** Contrato como texto libre en cada activo (descartado: hace inútil el reporte de vencimientos y el razonamiento por contrato).
@@ -410,4 +410,116 @@
 
 ---
 
-*DECISIONS.md v1.2 — Cierre de B0-Diseño. Las decisiones no se reescriben; se agregan y se referencian.*
+## D-040 — Plan contratado: Snipe-IT Basic Hosting mensual (ruta de upgrade a Small Business)
+
+**Estado:** vigente
+**Contexto:** D-002 adoptó Snipe-IT hospedado (~$40/mes) sin fijar plan concreto. Al contratar, la investigación mostró que todos los planes tienen usuarios y activos ilimitados (los ~2000 activos no empujan a un tier caro); el tier se elige por características (backups, API rate, restricción de IP), no por volumen.
+**Decisión:** Se contrata **Basic Hosting mensual** (~$40/mes): hosting gestionado (backups, SSL, upgrades, mantenimiento de servidor, soporte por correo, 120 API/min). Se descarta self-hosted (traslada el parcheo de seguridad al equipo, contra el espíritu del proyecto; hubo un CVE crítico RCE en 2026). Plan de migrar a **Small Business anual** una vez validado en producción, solo si se confirma que la herramienta es la adecuada.
+**Alternativas consideradas:** Self-hosted gratis (descartado: carga de mantenimiento/seguridad). Small Business desde el inicio (diferido: no se necesita restricción de IP aún). Anual desde el inicio (diferido: no comprometer el año hasta validar).
+**Consecuencias:** Costo bajo de arranque sin encierro. El upgrade Basic→Small Business es transparente (mismo software, mismos datos; solo se activan capacidades como restricción de IP y más API/min); confirmado que no exige reconfigurar. Verificar con soporte al migrar (respaldo previo, adjuntos de responsivas intactos, IP no bloquee a técnicos).
+
+---
+
+## D-041 — Segmentación por empresa: Basic Company Support (empresa como atributo), sin FMCS
+
+**Estado:** vigente (resuelve M-005)
+**Contexto:** D-028 fijó la empresa propietaria como atributo obligatorio y pidió reportes por empresa. Snipe-IT ofrece dos modos: Basic Company Support (todos ven todo; empresa organizativa) y Full Multiple Company Support (FMCS, que filtra listas, búsquedas, exportaciones y API a la empresa del usuario).
+**Decisión:** Se usa **Basic Company Support**: la empresa propietaria es atributo de reporte, no aislamiento de vista. **FMCS queda desactivado.**
+**Alternativas consideradas:** FMCS (descartado: Infraestructura es servicios compartidos — los ~20 técnicos deben ver todo el parque; FMCS obligaría a hacerlos super-admin, rompiendo D-025, o dejaría activos invisibles. No existe rol "ve varias empresas pero no todas": o una, o todas).
+**Consecuencias:** Cumple D-028 (reporte "activos de empresa X" filtrando por el campo Company). Si en el futuro se necesita aislamiento real entre empresas, FMCS es un toggle (probar fuera de producción antes). En la carga (B5), el CSV debe traer la empresa por activo (Basic Company Support no la fuerza).
+
+---
+
+## D-042 — Modelado del arrendamiento: Supplier nativo + fieldset de campos personalizados (resuelve M-011)
+
+**Estado:** vigente (resuelve M-011; ver D-043 que matiza D-037)
+**Contexto:** D-032/D-037 pedían ligar cada activo a su contrato, arrendadora y vencimiento, con reporte por contrato. Snipe-IT no tiene entidad "contrato" nativa. Requisito real del usuario (aclarado en B1): **saber a qué contrato pertenece cada activo, de forma filtrable/reportable** — no gestión de ciclo de vida del contrato ni conciliación de facturación (esas viven en el desarrollo propio del usuario y en Oracle).
+**Decisión:** El arrendamiento se modela así:
+- **Arrendadora → Supplier nativo** de Snipe-IT (entidad con ficha propia). En este proyecto, **Supplier = arrendadora / quien factura**, no el distribuidor operativo.
+- **Modalidad de adquisición** (lista: Arrendamiento/Compra), **Contrato** (lista predefinida con los identificadores reales) y **Vencimiento** (fecha) → **campos personalizados** agrupados en el fieldset **"Arrendamiento"**, colgado de todos los modelos de cómputo.
+**Alternativas consideradas:** Contrato como texto libre (descartado: rompe el filtrado confiable). Usar campos nativos Order Number / EOL para contrato/vencimiento (descartado: Order Number es texto libre y semánticamente es "orden de compra"; EOL es "fin de vida útil", concepto distinto de "vencimiento de arrendamiento"). Full lease management (fuera de alcance; vive en el desarrollo propio del usuario).
+**Consecuencias:** Requisito central cubierto y validado con evidencia (activo de prueba con contrato; búsqueda/filtro por contrato funcionando). Redundancia: el vencimiento se repite por activo (no hay entidad contrato de donde derivarlo) — mitigada por carga CSV y bulk edit de activos, no por captura manual. El fieldset se cuelga por modelo (ver M-014).
+
+---
+
+## D-043 — Matización de D-037: el contrato es atributo de agrupación, no entidad con ficha
+
+**Estado:** vigente — **revisa D-037** (D-037 pasa a "revisada", retro-ligada aquí)
+**Contexto:** D-037 (B0) definió el contrato como "entidad de primer nivel (catálogo) con identificador, arrendadora, fechas, empresa titular, equipos ligados". En B1 se aclaró que el **detalle contractual ya vive en un sistema propio del usuario** (su fuente de verdad), y que el requisito real en Snipe-IT es solo etiquetar/consultar el contrato por activo.
+**Decisión:** El contrato **NO** se modela como entidad con ficha propia en Snipe-IT (evitaría duplicar la fuente de verdad, P5). Es un **atributo de agrupación consultable** del activo: campo personalizado tipo lista con los identificadores reales de contrato (ver D-042). La arrendadora sí es entidad nativa (Supplier).
+**Alternativas consideradas:** Mantener D-037 literal, duplicando la ficha del contrato en Snipe-IT (descartado: duplica la fuente de verdad, P5). 
+**Consecuencias:** Modelo más simple y alineado con P5/P6. El "reporte de vencimientos por contrato" se logra filtrando activos por el campo Contrato + Vencimiento (no por una ficha de contrato). Ver M-013 (si el ciclo de vida del contrato en Snipe-IT se vuelve necesario, reevaluar).
+
+---
+
+## D-044 — Identificador de contrato: número real del documento legal de la arrendadora
+
+**Estado:** vigente
+**Contexto:** El campo Contrato (D-042) es una lista predefinida. Había que decidir si usar el número real de contrato o una nomenclatura inventada.
+**Decisión:** Se usa el **número de contrato tal cual aparece en el documento legal emitido por la arrendadora** (Dell Leasing Mexico), que es con lo que el usuario y la arrendadora identifican cada arrendamiento. Se cargaron los 39 identificadores reales de DLM como valores de la lista.
+**Alternativas consideradas:** Nomenclatura propia inventada (descartado: perdería trazabilidad con la arrendadora y el sistema propio de contratos).
+**Consecuencias:** Trazabilidad directa con la arrendadora y el sistema de contratos del usuario. La lista de contratos se mantiene manualmente (baja rotación); en Fase 1 solo contratos de DLM (las otras arrendadoras son F3).
+
+---
+
+## D-045 — Modelos específicos por número de modelo del fabricante (no genéricos)
+
+**Estado:** vigente
+**Contexto:** Al modelar los equipos, se evaluó usar pocos modelos genéricos por categoría (Laptop, Desktop…) vs. modelos específicos por marca/modelo. Los genéricos harían trivial el fieldset (4 modelos), pero se perdería el detalle de marca/modelo.
+**Decisión:** Se usan **modelos específicos**, uno por **número de modelo del fabricante** (ej. Dell "210-BDGO"), que es el identificador de trazabilidad con la arrendadora. El número de modelo es el criterio de unicidad. Se cargaron 31 modelos de cómputo Fase 1 vía import CSV.
+**Alternativas consideradas:** Modelos genéricos por categoría (descartado: el usuario requiere detalle de marca/modelo; se perdería reporte por modelo específico). 
+**Consecuencias:** Catálogo de modelos rico y trazable. Costo: el fieldset "Arrendamiento" debe colgarse por modelo (ver M-014). Nombres desambiguados cuando dos comparten descripción (se agrega el sufijo del número de modelo).
+
+---
+
+## D-046 — Import de modelos por CSV; el fieldset se asigna después, modelo por modelo
+
+**Estado:** vigente
+**Contexto:** 31 modelos de cómputo Fase 1. Se evaluó captura manual vs. import CSV.
+**Decisión:** Los modelos se cargan por **import CSV** (Asset Models). El importador **no asigna el fieldset**; tras importar, el fieldset "Arrendamiento" se cuelga **modelo por modelo** (no hay bulk edit de modelos ni columna de fieldset en el import — verificado). Se hizo una sola vez para los 31.
+**Alternativas consideradas:** Captura manual de 31 modelos (descartado: más lento/propenso a error). Dejar que los modelos se autogeneren en la carga de activos B5 (descartado: nacerían sin fieldset y con riesgo de duplicados/inconsistencia en medio de la carga masiva). API para colgar fieldset (descartado: más esfuerzo que hacerlo a mano a este volumen).
+**Consecuencias:** Catálogo de modelos limpio y con fieldset antes de B5. La asignación por-modelo del fieldset es la limitación registrada en M-014.
+
+---
+
+## D-047 — Convención de nomenclatura del proyecto: Title Case, respetando grafía de marcas y siglas
+
+**Estado:** vigente
+**Contexto:** Los catálogos iniciales se cargaron con criterios mixtos (empresas en MAYÚSCULAS, categorías en Title Case). Convenía fijar una convención única para consistencia en reportes y desplegables.
+**Decisión:** **Title Case** como regla general (ej. "Dell Leasing Mexico", "En almacén"), **respetando la grafía oficial de marcas** (ASUS, GIGABYTE) y **las siglas en mayúscula** (BIVA, CSC, EMX, MEI, PIP). Se normalizaron los catálogos ya cargados a esta convención. Se registra en CLAUDE.md §4.
+**Alternativas consideradas:** MAYÚSCULAS en todo (descartado: peor legibilidad, contra la convención de la herramienta, rompe grafía de marcas). Dejarlo mixto (descartado: inconsistente).
+**Consecuencias:** Catálogo consistente y legible. Regla fija para bloques futuros.
+
+---
+
+## D-048 — Empresas y ubicaciones son transversales: sin Company/Manager en la ubicación
+
+**Estado:** vigente
+**Contexto:** Al crear ubicaciones y áreas, Snipe-IT ofrece campos Company y Manager. Definir si se llenan.
+**Decisión:** Las **ubicaciones** se dejan **sin Company y sin Manager**: son geografía compartida por varias empresas (ej. un piso de Torre Esmeralda II lo ocupan varias unidades de negocio). La empresa propietaria es atributo del activo (D-028), no de la ubicación; el responsable titular es del área (D-036), no de la ubicación. Geografía, propiedad y organización son ejes independientes (P5).
+**Terminología fijada:** "unidad de negocio" = empresa/Company (las 5 propietarias); "área" = Department (TI, Finanzas…). Son ejes distintos.
+**Consecuencias:** Modelo limpio sin fusionar dimensiones. Ubicaciones internas Fase 1: Torre Esmeralda II (padre) con hijos Piso 18, Piso 22, Centro de Datos Piso 18/22, Almacén S2, Almacén S3; más KIO MEX-2 y KIO MEX-5 (externas). Los centros de datos se crearon aunque su equipo (servidores) sea F3, para cerrar el tema.
+
+---
+
+## D-049 — Matización de D-035: áreas planas (Departments) con jerarquía expresada en el nombre
+
+**Estado:** vigente — **revisa D-035** (D-035 pasa a "revisada" en su parte de "jerárquico", retro-ligada aquí)
+**Contexto:** D-035 (B0) pedía un catálogo de áreas **jerárquico** con responsable titular por nodo. La entidad nativa de Snipe-IT para áreas es **Department**, que tiene **Manager** (= responsable titular, cubre D-036) y se liga a Company/Location, pero es **plana** (no soporta Parent Department / anidamiento).
+**Decisión:** Las áreas se implementan como **Departments planos**, con la **jerarquía expresada en la nomenclatura** (ej. "TI - Infraestructura - Redes ..."). El criterio de granularidad es operativo: **existe un área al nivel donde hay un responsable que firma el resguardo** (ni más grueso —firmaría alguien sin relación real con el equipo— ni más fino de lo necesario). El responsable titular es el Manager del Department.
+**Alternativas consideradas:** Jerarquía nativa (no existe en Departments). Simular jerarquía con otra entidad (descartado: Department ya trae Manager + Company + Location, cubre el requisito real).
+**Consecuencias:** Se pierde el árbol visual nativo, pero se conserva lo esencial (responsable por área-hoja para el resguardo). Las áreas de Redes/Servidores **codifican en el nombre las empresas/unidades de negocio que atienden** (nombres explícitos, no "el resto" implícito, para evitar conocimiento tácito y asignación al responsable equivocado). Nota operativa: si cambia el reparto de unidades por área, actualizar el nombre del Department. Áreas de arranque cargadas: 15 (12 de TI + Administración, Finanzas, Riesgos). Manager pendiente hasta que existan usuarios (B2).
+
+---
+
+## D-050 — Robo y extravío comparten estado "Extraviado"; la causa y el acta se registran en el evento (no como estado)
+
+**Estado:** vigente (genera M-012)
+**Contexto:** El robo (más frecuente que el extravío simple) exige que el empleado levante acta ante autoridades como requisito del seguro. Surgió si el robo necesita su propio estado.
+**Decisión:** Robo y extravío **comparten el estado "Extraviado"** (SPECS §6): custodialmente son idénticos (equipo fuera de control, sin custodio, no vuelve a almacén, se persigue reposición/cobro). La **distinción robo/extravío es de causa, no de estado**, y se registra como atributo del **evento de pérdida** en la rama de daño/pérdida (SPECS §8.6), junto con los datos del seguro. El **acta ante autoridades** es un artefacto nuevo (documento externo que TI resguarda adjunto al activo, no lo genera ni firma TI).
+**Alternativas consideradas:** Estado "Robado" separado (descartado: se comportaría idéntico a "Extraviado", multiplicando estados sin diferencia de comportamiento, contra P5/P6).
+**Consecuencias:** Catálogo de estados intacto. Se genera M-012 para modelar en B4 la causa de pérdida (robo/extravío) en el evento y el alta del "acta de robo/pérdida" en el catálogo de artefactos (SPECS §10). Relacionado con M-004.
+
+---
+
+*DECISIONS.md v1.3 — Actualizado en B1. Últimos IDs: D-050. Las decisiones no se reescriben; se agregan y se referencian.*

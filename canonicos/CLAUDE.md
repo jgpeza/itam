@@ -1,8 +1,8 @@
 # CLAUDE.md — Contexto operativo del proyecto
 
-**Versión:** 1.0
+**Versión:** 1.1
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño
+**Cierre de:** B0-Diseño · **Actualizado:** B1
 
 > Contexto operativo (metodología §3, §4.2): herramientas, actores, accesos, convenciones y
 > restricciones. Este documento dice *cómo se trabaja el proyecto*; el *qué* está en SPECS,
@@ -55,6 +55,7 @@ Implementar la gestión de activos de hardware del área de Infraestructura de T
 - **Decisiones con recomendación marcada:** al trasladar una decisión, acompañarla siempre de recomendación y justificación breve (metodología §12).
 - **Consensuar antes de redactar:** no arrancar un bloque redactando el entregable; cerrar primero las decisiones abiertas (metodología §13.5).
 - **Gate de lectura de fuentes:** antes de proponer/confirmar/cuestionar algo ya documentado (D-xxx, SPECS, M-xxx), abrir y leer la fuente en el canónico, en el mismo turno; citar la fuente; si no se leyó, declararlo (metodología §1g, §4.4). Verificar vigencia (§4.4d).
+- **Nomenclatura de catálogos (D-047):** Title Case como regla general (ej. "Dell Leasing Mexico", "En almacén"), respetando la grafía oficial de marcas (ASUS, GIGABYTE) y las siglas en mayúscula (BIVA, CSC, EMX, MEI, PIP). Terminología: "unidad de negocio" = empresa/Company; "área" = Department (ejes independientes, D-048).
 
 ---
 
@@ -103,4 +104,4 @@ Los HANDOFF **no se versionan** (son transicionales); van a `handoffs/` con `.gi
 
 ---
 
-*CLAUDE.md v1.0 — Cierre de B0-Diseño. Contexto operativo vivo.*
+*CLAUDE.md v1.1 — Actualizado en B1. Contexto operativo vivo.*
