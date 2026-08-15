@@ -20,7 +20,7 @@
 |---|---|---|
 | B0 | Diseño | **Cerrado** |
 | B1 | Puesta en marcha y modelo de datos | **Cerrado** |
-| B2 | Roles, permisos y usuarios | Pendiente |
+| B2 | Roles, permisos y usuarios | **Cerrado** |
 | B3 | Flujo de asignación | Pendiente |
 | B4 | Flujo de devolución | Pendiente |
 | B5 | Carga masiva y reconciliación física | Pendiente |
@@ -68,6 +68,13 @@
 **Depende de:** B1 (empresas y estructura).
 **Entrega a B3/B4:** los actores pueden operar en su carril.
 **Cierre cuando:** cada rol hace solo lo que le toca, probado con una cuenta de cada tipo.
+
+**✓ CERRADO (B2).** Roles, permisos y usuarios configurados y validados en Snipe-IT v8.7.0:
+- **3 grupos de permisos (D-053):** Administrador (Superadmin), Operación de Activos (renombrado desde "Técnicos", D-051), Almacén. Candado de baja (D-016) implementado quitando Assets:delete a los dos grupos operativos.
+- **25 usuarios** dados de alta: la cuenta del Director (jgarcia@cencor.com, D-054) + 24 personas (23 por import CSV + 2 responsables creados manualmente). Reparto: 3 Administrador / 12 Operación de Activos / 3 Almacén / 8 responsables sin grupo (login deshabilitado).
+- **Department nuevo "Administración - Compras Activos" (D-052):** catálogo de áreas de 15 → **16**, todas con **Manager asignado** (salda la deuda que B1 heredó: responsable titular por área para el resguardo, D-036).
+- **Validado con prueba funcional (evidencia real):** una cuenta de cada grupo probada. Operación de Activos y Almacén ven "This item cannot be deleted" (candado demostrado); solo Administrador puede borrar; cada rol hace solo lo suyo. Activo y logins de prueba revertidos tras validar.
+**Deudas nuevas:** M-016 (el importador no lleva grupo ni Manager → regla operativa del ITAM en 3 pasos), M-017 (verificar a futuro que los responsables sin grupo no puedan iniciar sesión).
 
 ---
 
@@ -139,4 +146,4 @@ Replica para servidores y equipos de red (inventario más estático). Disparo de
 
 ---
 
-*BLOCKS.md v1.1 — Actualizado al cierre de B1. Se actualiza al cerrar cada bloque.*
+*BLOCKS.md v1.2 — Actualizado al cierre de B2. Se actualiza al cerrar cada bloque.*

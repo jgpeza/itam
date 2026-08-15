@@ -222,7 +222,9 @@ Reglas:
 - Cada nodo que pueda ser custodio tiene un **responsable titular fijo** (atributo del nodo): la persona que firma la carta de resguardo por esa área. Al asignar a un área, el sistema deriva el responsable que firma.
 - El catálogo se carga **bajo demanda** (D-036): solo áreas con equipo efectivamente asignado, empezando por las de TI Infraestructura (fijas y conocidas), agregando áreas usuarias cuando aparezca equipo asignado. No se construye el organigrama completo de las 4 empresas por adelantado.
 
-> **Implementación B1 (D-049, matiza D-035):** la entidad nativa **Department** de Snipe-IT tiene *Manager* (= responsable titular) y se liga a Company/Location, pero es **plana** (no soporta anidamiento padre-hijo). Las áreas se implementan como **Departments planos con la jerarquía expresada en el nombre** (ej. "TI - Infraestructura - Redes ..."). Criterio de granularidad: existe un área al nivel donde hay un responsable que firma el resguardo. Las áreas de Redes/Servidores **codifican en el nombre las empresas que atienden** (nombres explícitos, no "el resto" implícito). El *Manager* se asigna cuando existan los usuarios (B2).
+> **Implementación B1 (D-049, matiza D-035):** la entidad nativa **Department** de Snipe-IT tiene *Manager* (= responsable titular) y se liga a Company/Location, pero es **plana** (no soporta anidamiento padre-hijo). Las áreas se implementan como **Departments planos con la jerarquía expresada en el nombre** (ej. "TI - Infraestructura - Redes ..."). Criterio de granularidad: existe un área al nivel donde hay un responsable que firma el resguardo. Las áreas de Redes/Servidores **codifican en el nombre las empresas que atienden** (nombres explícitos, no "el resto" implícito).
+
+> **Implementación B2 (D-052, resuelve la deuda de Manager):** las **16 áreas** (las 15 de B1 + "Administración - Compras Activos", D-052) tienen su **Manager asignado** tras crear los usuarios en B2. El Manager de cada Department es el responsable titular que firma la carta de resguardo por esa área (cubre D-036). Una persona puede ser Manager de más de un área (ej. Ignacio Solorzano en TI y TI - Desarrollo). Con esto queda saldada la deuda que B1 heredó a B2.
 
 ### 5.9 Catálogo de contratos de arrendamiento (entidad, ver D-037)
 
@@ -475,4 +477,4 @@ Las fases 2 y 3 no se detallan por adelantado (P6): se aterrizan cuando la fase 
 
 ---
 
-*SPECS.md v1.2 — Cierre de B0-Diseño. Fuente de verdad del diseño. Las justificaciones viven en DECISIONS.md.*
+*SPECS.md v1.3 — Actualizado en B2. Fuente de verdad del diseño. Las justificaciones viven en DECISIONS.md.*

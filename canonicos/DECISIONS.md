@@ -522,4 +522,44 @@
 
 ---
 
-*DECISIONS.md v1.3 — Actualizado en B1. Últimos IDs: D-050. Las decisiones no se reescriben; se agregan y se referencian.*
+## D-051 — El grupo operativo se llama "Operación de Activos" (no "Técnicos")
+
+**Estado:** vigente
+**Contexto:** D-025 (B0) definió tres grupos de permisos, nombrando al operativo "Técnicos de infraestructura". Al configurarlo en B2, el usuario objetó el término "Técnicos": algunas personas lo perciben como despectivo, y además el nombre apunta al escalafón y no a la función real del grupo.
+**Decisión:** El grupo se nombra **"Operación de Activos"** en Snipe-IT. El nombre describe la función (operan el ciclo del activo: asignación, devolución, edición) en lugar del rango de las personas. Es un cambio de nomenclatura; el contenido de permisos de D-025 no cambia.
+**Alternativas consideradas:** "Especialistas de Infraestructura" (evita "técnico" pero es largo); "Custodios de Tránsito" (preciso por D-007 pero es jerga interna); "Infraestructura" (se confunde con el Department "TI - Infraestructura"). Descartadas por ambigüedad o longitud.
+**Consecuencias:** Los tres grupos en Snipe-IT son: Administrador, **Operación de Activos**, Almacén. Title Case (D-047). Referencias futuras a "Técnicos" en canónicos previos deben leerse como "Operación de Activos".
+
+---
+
+## D-052 — Alta del Department "Administración - Compras Activos" (16º área)
+
+**Estado:** vigente — **matiza D-049**
+**Contexto:** B1 cargó 15 Departments (D-049). En B2, al mapear el padrón de usuarios, el equipo de Almacén (Compras/Activos) resultó no tener un Department propio: apuntaban a "Administración - Compras Activos", que no existía en el catálogo.
+**Decisión:** Se da de alta el Department **"Administración - Compras Activos"** (bajo demanda, D-036), llevando el catálogo de 15 a **16 áreas**. Su Manager es Karem Flores. Es un área hija de Administración expresada en el nombre (Departments planos, D-049). Se distingue de "Administración" (Manager: Paola Hernández), que queda como su propia área.
+**Alternativas consideradas:** Ligar el Almacén a "Administración" a secas (descartado: mezcla dos responsables titulares distintos en una sola área, contra el criterio de granularidad de D-049).
+**Consecuencias:** 16 Departments, todos con Manager tras B2. El área de Almacén tiene su responsable titular para el resguardo. Confirma el patrón de alta de áreas bajo demanda cuando aparece el responsable (D-036).
+
+---
+
+## D-053 — Modelo de permisos de B2: 3 grupos, Administrador = Superadmin, candado de baja por ausencia de Assets:delete
+
+**Estado:** vigente — **implementa D-025 y D-016**
+**Contexto:** B2 configuró los grupos de D-025 en Snipe-IT v8.7.0. La documentación de permisos reveló que conceder Admin/Superadmin **ignora** los permisos granulares, y que el candado de baja (D-016, "solo Administrador da de baja") no es un permiso positivo que se concede, sino la **ausencia** del permiso de borrado en los otros grupos.
+**Decisión:** (1) El grupo **Administrador es Superadmin** (control total, incluida configuración del sistema): coherente con D-025 y con que Gabriela/Javier de Microinformática serán el motor del ITAM. (2) El **candado de baja (D-016) se implementa quitando "Assets: delete"** a Operación de Activos y Almacén (dejándolo en rojo/deny); los Superadmin pueden borrar de forma inherente. (3) **Operación de Activos** puede ver/crear/editar/checkout/checkin activos + ver catálogo/usuarios/reportes, **sin** borrar. (4) **Almacén** puede ver + checkout/checkin + ver catálogo/usuarios/reportes, **sin** crear/editar/borrar.
+**Alternativas consideradas:** Administrador como "Admin" no-Superadmin (descartado: D-025 pide control total incl. config, lo que exige Superadmin). Candado como permiso positivo (imposible: Snipe-IT no lo modela así).
+**Consecuencias:** El candado depende de la **ausencia** correcta del permiso (más frágil que un candado positivo, contra el espíritu de P3), por lo que se **validó con prueba funcional real** (cuenta de cada grupo): Operación y Almacén ven "This item cannot be deleted"; solo Administrador puede borrar. Requisito central de B2 demostrado con evidencia, no visual. Los reportes (Reports: view) se concedieron a los tres grupos operativos (necesarios para la operación diaria y B7).
+
+---
+
+## D-054 — Resolución de identidad del Director: se conserva la cuenta jgarcia@cencor.com
+
+**Estado:** vigente
+**Contexto:** El Director de Infraestructura (responsable del proyecto) figura en el padrón como "Jorge García" con correo jgarcia@biva.mx, pero ya existía en Snipe-IT como cuenta administrativa (Default Admin) con correo jgarcia@cencor.com. Tiene ambas cuentas de correo; importar la fila del padrón habría creado un duplicado suyo.
+**Decisión:** Se conserva la cuenta existente **jgarcia@cencor.com** como identidad única del Director en el sistema. Se **quitó a Jorge García del CSV de import** (23 usuarios importados en vez de 24) y se **ajustó la cuenta existente** (nombre, Department = TI - Infraestructura, grupo Administrador). La cuenta @biva.mx no se usa en Snipe-IT.
+**Alternativas consideradas:** Importar la fila del padrón y borrar/fusionar después (descartado: crea duplicado y trabajo de merge innecesario).
+**Consecuencias:** Una sola cuenta del Director, que es Manager de TI - Infraestructura y Superadmin. Patrón a recordar para el ITAM: antes de importar, verificar colisiones con cuentas existentes.
+
+---
+
+*DECISIONS.md v1.4 — Actualizado en B2. Últimos IDs: D-054. Las decisiones no se reescriben; se agregan y se referencian.*

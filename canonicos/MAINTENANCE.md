@@ -161,4 +161,24 @@
 
 ---
 
-*MAINTENANCE.md v1.1 — Actualizado en B1. Últimos IDs: M-015. Los items no se borran; se marcan resueltos. Se agregan con aprobación del responsable.*
+## M-016 — El importador de usuarios no lleva grupo de permisos ni Manager de Department (regla operativa del ITAM)
+
+- **Categoría:** deuda de diseño / verificación pendiente
+- **Severidad:** media
+- **Detectado en:** B2 (alta de usuarios)
+- **Descripción:** El importador CSV de usuarios de Snipe-IT v8.7.0 **no tiene columna para el grupo de permisos** (bug histórico #4709/#7482, nunca resuelto) ni asigna el **Manager de un Department** (ese campo se setea editando el Department, no la persona; la columna "Manager Username" del CSV llena el *manager personal/jefe*, que es otro atributo). Consecuencia: dar de alta usuarios es un proceso de **tres pasos** —(1) import CSV, (2) asignar grupo a mano/bulk edit, (3) asignar Manager editando el Department—, no un solo import. Un usuario nuevo creado por import **queda sin grupo hasta que alguien se lo asigne**, y un área nueva **queda sin Manager** hasta editarla. Contradice parcialmente P3 (depende de disciplina). **Mitigación / regla operativa del ITAM:** dejar escrito que todo alta de usuario nuevo se completa con la asignación de grupo (paso 2) y, si es responsable de área, la asignación como Manager de su Department (paso 3). Reevaluar vía API si el volumen de altas lo justifica. Relacionado con la regla de fieldset de M-014 (ambas son "cosas que el ITAM debe recordar hacer a mano tras un import").
+- **Estado:** abierto
+
+---
+
+## M-017 — Los responsables sin grupo de permisos deben quedar impedidos de iniciar sesión (revisión futura)
+
+- **Categoría:** mejora diferida / verificación pendiente
+- **Severidad:** baja
+- **Detectado en:** B2 (alta de usuarios)
+- **Descripción:** 8 usuarios son **responsables de área que no operan el sistema** (Ignacio Solorzano, Beatriz Vázquez, Héctor Rivera, Alain Jaimes, Pedro Chontal, Paola Hernández, Mario Alba, Daniel Juárez): existen para ser Manager de su Department y firmar resguardos, pero no tienen grupo de permisos. Hoy están **con login deshabilitado** (Activated = 0), lo que los mantiene fuera del sistema. Cuando arranque la operación real y se habiliten logins selectivamente, **verificar que estos responsables sigan sin poder iniciar sesión** (o que, si entran, no vean nada relevante por no tener grupo). No es urgente mientras el login esté deshabilitado. Retomar al definir el arranque de operación (B7) o cuando se habiliten logins.
+- **Estado:** abierto
+
+---
+
+*MAINTENANCE.md v1.2 — Actualizado en B2. Últimos IDs: M-017. Los items no se borran; se marcan resueltos. Se agregan con aprobación del responsable.*

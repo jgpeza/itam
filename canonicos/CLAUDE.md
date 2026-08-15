@@ -56,6 +56,7 @@ Implementar la gestión de activos de hardware del área de Infraestructura de T
 - **Consensuar antes de redactar:** no arrancar un bloque redactando el entregable; cerrar primero las decisiones abiertas (metodología §13.5).
 - **Gate de lectura de fuentes:** antes de proponer/confirmar/cuestionar algo ya documentado (D-xxx, SPECS, M-xxx), abrir y leer la fuente en el canónico, en el mismo turno; citar la fuente; si no se leyó, declararlo (metodología §1g, §4.4). Verificar vigencia (§4.4d).
 - **Nomenclatura de catálogos (D-047):** Title Case como regla general (ej. "Dell Leasing Mexico", "En almacén"), respetando la grafía oficial de marcas (ASUS, GIGABYTE) y las siglas en mayúscula (BIVA, CSC, EMX, MEI, PIP). Terminología: "unidad de negocio" = empresa/Company; "área" = Department (ejes independientes, D-048).
+- **Grupos de permisos (D-025, D-053):** los tres grupos en Snipe-IT se llaman **Administrador** (Superadmin), **Operación de Activos** (renombrado en B2 desde "Técnicos de infraestructura", D-051) y **Almacén**. Nota: en la tabla de actores (§2) "Técnicos de infraestructura" sigue nombrando al **rol humano** (las ~20 personas del área); "Operación de Activos" es el **grupo de permisos** en la herramienta. No confundir el rol con el grupo.
 
 ---
 
@@ -104,4 +105,4 @@ Los HANDOFF **no se versionan** (son transicionales); van a `handoffs/` con `.gi
 
 ---
 
-*CLAUDE.md v1.1 — Actualizado en B1. Contexto operativo vivo.*
+*CLAUDE.md v1.2 — Actualizado en B2. Contexto operativo vivo.*
