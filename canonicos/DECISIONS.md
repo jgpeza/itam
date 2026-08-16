@@ -1,8 +1,8 @@
 # DECISIONS.md — Registro de decisiones estructurales
 
-**Versión:** 1.3
+**Versión:** 1.5
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño · **Actualizado:** B1-Puesta en marcha
+**Cierre de:** B0-Diseño · **Actualizado:** B2.7-Auditoría de viabilidad y evaluación de herramienta
 
 > Formato ADR ligero (metodología §8). Las decisiones **no se reescriben**: si una se
 > revisa, se agrega una nueva que la reemplaza, se referencian mutuamente, y la vieja
@@ -23,7 +23,7 @@
 
 ## D-002 — Herramienta: Snipe-IT (plan hospedado), no Jira Assets
 
-**Estado:** vigente
+**Estado:** vigente — **ratificada en B2.7** (ver D-059: evaluación de alternativas en instancia; Snipe-IT confirmado como la mejor opción para el core de custodia)
 **Contexto:** El intento previo con Jira JSM + Jira Assets se abandonó tras ~3 semanas: demasiada configuración frágil, dependiente de la disciplina del agente; una desviación en el formulario dejaba la base inconsistente sin detección.
 **Decisión:** Se adopta **Snipe-IT** en su **plan hospedado** (~$40 USD/mes) como sistema de custodia de activos. Se descarta continuar con Jira Assets.
 **Alternativas consideradas:**
@@ -228,7 +228,7 @@
 
 ## D-022 — Responsivas con EULA nativo de Snipe-IT; dos variantes por categoría
 
-**Estado:** vigente
+**Estado:** **REVISADA en B2.7 — ver D-056** (la premisa "EULA nativo soporta las responsivas del diseño" se desmintió al validar en instancia: el EULA se ata a categoría y no a custodio, se dispara en todo check-out incluido el tránsito, no permite elegir texto al vuelo, y la firma es por activo y no por evento. D-056 la reemplaza con manejo documental por fuera + adjunto). Se conserva íntegra abajo como registro histórico.
 **Contexto:** Las responsivas deben tener logo, formato y validez. La actual (CENCOR) se definió con Legal. Hay dos tipos de equipo: personal (con responsabilidad patrimonial) y de área/espacio (sin ella).
 **Nota de terminología:** Snipe-IT llama **EULA** (*End User License Agreement*, heredado del software) a su función de texto de aceptación con firma. Aquí esa función se usa para las **responsivas**; "función EULA de Snipe-IT" = mecanismo para mostrar el texto de la responsiva y capturar la firma.
 **Decisión:** Se usa la **función EULA nativa** de Snipe-IT: logo (branding), texto legal de la responsiva, datos del activo autocompletados, firma digital capturada, PDF firmado. **Dos variantes por categoría**: responsiva individual (con responsabilidad patrimonial) y carta de resguardo de área (sin responsabilidad patrimonial, firma el responsable de área). Documentos **multi-activo** vía check-out masivo + folio común. La responsiva CENCOR encaja (título + tabla + 3 párrafos + firma; "No. Inv. CENCOR" = asset tag).
@@ -562,4 +562,58 @@
 
 ---
 
-*DECISIONS.md v1.4 — Actualizado en B2. Últimos IDs: D-054. Las decisiones no se reescriben; se agregan y se referencian.*
+## D-055 — Mapeo de estados de negocio a Snipe-IT: qué es status label y qué es meta-estado; "En tránsito (técnico)" como estado único de tránsito
+
+**Estado:** vigente — **precisa SPECS §6**; nace de la validación en instancia de B2.7
+**Contexto:** B1 dio de alta los status labels pero **nunca se documentó** el mapeo entre cada estado de negocio (SPECS §6) y su **Status Type** de Snipe-IT (Deployable / Pending / Undeployable / Archived), ni cuáles estados son *labels* y cuáles *meta-estados automáticos*. En B2.7, al validar el flujo de asignación en la instancia, ese hueco causó errores: el label "Pendiente de asignar" estaba como **Pending**, y un activo con Status Type Pending **no admite check-out** (Snipe-IT: "this asset has a status label that is undeployable and cannot be checked out"), lo que impedía el primer movimiento del flujo (Almacén → técnico). Además se confirmó que "Asignado" **no puede ser un label**: al hacer check-out de un Deployable, Snipe-IT le sobrepone automáticamente el meta-estado **"Deployed"**, conservando visible el label de abajo.
+**Decisión:**
+1. **El estado de tránsito del técnico se llama "En tránsito (técnico)"** (renombrado desde "Pendiente de asignar"), Status Type **Deployable**. Es **único** para los tres flujos donde un técnico tiene el equipo temporalmente: asignación (almacén→técnico→custodio), devolución (usuario→técnico→almacén) y reubicación cliente-cliente (cliente A→técnico→cliente B). El nombre neutral evita crear un label por caso (P5, P6).
+2. **"Asignado" NO es un status label**: es el meta-estado automático **"Deployed"** que Snipe-IT aplica al hacer check-out de un activo Deployable. SPECS §6 lo lista como estado de negocio, pero en la herramienta se materializa como meta-estado, no como label.
+3. **El aging de tránsito se ancla en "el custodio actual es un técnico"** (miembro del grupo Operación de Activos), no en el status label — porque el meta-estado "Deployed" se sobrepone y la vista no distingue por label. La distinción tránsito/asignado la da el *tipo de custodio*, no el estado.
+4. **Mapeo completo de los 8 labels** (Status Type): En almacén = Deployable · En tránsito (técnico) = Deployable · En reparación = Pending · Pendiente de devolución a arrendadora = Pending · Extraviado = Undeployable · Dado de baja = Archived · Devuelto a arrendadora = Archived · Vendido al custodio = Archived.
+**Alternativas consideradas:** Crear un label "Asignado" Deployable y fijarlo en el segundo movimiento (descartado: depende de disciplina al elegir el status en cada check-out, contra P3; el meta-estado "Deployed" ya cumple la función). Dos labels de tránsito (ida/vuelta) (descartado: mismo comportamiento, viola P5/P6; el sentido lo da el historial y el custodio).
+**Consecuencias:** **Fricción residual conocida**: un equipo con su custodio final se ve como "\<label\> + Deployed", y el label de abajo puede quedar en un valor que no dice "asignado" (queda el label previo). La vista de estado no refleja limpiamente "asignado a custodio final" — se acepta como límite de la herramienta (ver M-018). Es uno de los "huecos core" que el rediseño B3+B4 debe manejar del mejor modo posible dentro de lo que Snipe-IT permite.
+
+---
+
+## D-056 — Responsivas y acuses NO se hacen con el EULA nativo, sino como documento externo firmado + adjunto (revisa D-022)
+
+**Estado:** vigente — **revisa D-022** (D-022 pasa a "revisada", retro-ligada). Habilitada por la resolución de M-001 (Legal prefiere papel).
+**Contexto:** D-022 (B0) asumió que la función EULA de Snipe-IT soportaba las responsivas del diseño. En B2.7 se validó en instancia y se desmintió en cuatro puntos: (1) el EULA se ata a **categoría**, pero la variante de responsiva depende del **custodio** (empleado→individual, área→resguardo), y una misma categoría puede ir a ambos; (2) el EULA se dispara en **todo** check-out, incluido el tránsito al técnico, generando aceptaciones que no deben existir; (3) el texto **no se puede elegir ni editar** en el momento del check-out (viene fijo de la categoría); (4) la firma es **por activo**, no una firma única por evento que ampare el lote (el check-out masivo agrupa la notificación en un correo, pero la aceptación sigue siendo por activo). Además, **Legal prefiere firma autógrafa en papel** (resuelve M-001): el manejo digital era propuesta nuestra, no requisito legal, y su justificación ("forzaría el cumplimiento") se cae porque se verificó que Snipe-IT **no fuerza** el cumplimiento documental de todos modos (no hay candados nativos; ver D-057).
+**Decisión:** Los documentos —responsiva individual, carta de resguardo de área, acuse de devolución/recibido, entrega de obsoletos a almacén, pase de salida— se manejan **"a la antigüita"**: se generan/firman **en papel** (fuera de Snipe-IT), se **escanean**, y se **adjuntan** al activo vía la sección **Files** de Snipe-IT (valida PDF hasta 25 MB, con autoría "Created By" y fecha "Created At" — verificado en instancia). El **folio** del documento se registra como amarre entre los activos de un mismo evento (campo consultable / Notes). La variante de documento (individual vs. resguardo) la elige el operador según el custodio, no la herramienta.
+**Alternativas consideradas:** EULA nativo (descartado, ver arriba). Personalizar plantilla PDF por código/API (diferido: no aporta si el documento se firma en papel). Generar el PDF por sistema y solo adjuntar (posible mejora futura; el documento sigue firmándose en papel).
+**Consecuencias:** **El manejo documental deja de estar "dentro" del flujo de Snipe-IT y pasa a ser proceso + adjunto + auditoría de muestreo** (coherente con SPECS §12, que ya aceptaba el muestreo como límite de P3 para el borrado). Multi-activo: pendiente de decidir en B3+B4 si el PDF se duplica en cada activo del lote o se sube a uno y se amarra por folio (ver decisiones abiertas de B3+B4). La inmutabilidad del adjunto no es nativa (se puede borrar) → se controla por permisos/proceso. **Este es el cambio de enfoque central de B2.7**: Snipe-IT cubre la custodia, la capa documental se arma por fuera.
+
+---
+
+## D-057 — Los candados de cumplimiento documental (P3) no son nativos en Snipe-IT; se sustituyen por control detectivo + auditoría de muestreo
+
+**Estado:** vigente — precisa el alcance real de P3; nace de la validación en instancia de B2.7
+**Contexto:** El diseño pedía que el sistema **impidiera** movimientos sin su documento: no asignar sin responsiva firmada, no cerrar el check-in de devolución sin evidencia de borrado (D-021). En B2.7 se validó en instancia que Snipe-IT **no puede forzar** nada de esto: (1) el check-out se completa aunque no se firme la aceptación — "sin firmar" no impide nada ni deja marca que frene movimientos; (2) el check-in no exige ningún campo de evidencia para cerrarse (se completa con el botón); (3) **no existe acuse de devolución nativo** — el mecanismo de firma/EULA es exclusivo del check-out, el check-in no genera documento alguno.
+**Decisión:** Se acepta que P3 tiene un **límite duro en la capa documental** con esta herramienta. El cumplimiento no se logra por candado del sistema (preventivo) sino por **control detectivo**: reportes que cacen los incumplimientos (activos asignados sin responsiva adjunta, devoluciones sin evidencia de borrado, equipos sin folio) + **auditoría por muestreo** (SPECS §12). Esto extiende a responsivas y acuses el régimen que §12 ya preveía para el borrado.
+**Alternativas consideradas:** Forzar vía API/automatización externa (diferido: posible mejora futura si el goteo de incumplimientos lo justifica; ver M-019). Aceptar el riesgo sin control (descartado: reintroduce el descontrol que originó el proyecto).
+**Consecuencias:** El valor prometido en B0 de "el sistema fuerza el cumplimiento" **no proviene de la herramienta**; proviene de disciplina de proceso + red detectiva + muestreo. Expectativa recalibrada y honesta. Los reportes detectivos correspondientes se diseñan en B3+B4 y se configuran en B7.
+
+---
+
+## D-058 — Custodio "área/espacio" se modela como check-out al Manager del área (persona), no como entidad-área
+
+**Estado:** vigente — resuelve el hueco de custodios múltiples para Fase 1; relacionado con D-036, D-049
+**Contexto:** El diseño contempla cuatro tipos de custodio final (empleado, cliente, espacio, área) más tres de tránsito/espera (SPECS §5.3). Snipe-IT solo ofrece **tres destinos de check-out: User, Asset, Location**, y **no permite check-out a un Department** (que es como están modeladas las áreas, D-049). El custodio-área necesita un **responsable que firme el resguardo** (D-036); las Locations no tienen Manager (D-048), los Departments sí (validado en B2: 16 con Manager).
+**Decisión:** Cuando el custodio es un **área o espacio de trabajo**, el equipo se hace **check-out al Manager del área** (persona, destino User), que es el responsable titular que firma el resguardo (D-036). No se inventa una entidad "espacio" ni se usa Location como custodio (evita mezclar el eje ubicación con el eje custodio, D-048). Coincide con la lógica que ya maneja Compras/Activos ("alguien responde por ese equipo").
+**Alternativas consideradas:** Location-padre que agrupe espacios/áreas como custodios (descartado: las Locations no tienen Manager firmante y mezcla ejes, D-048). Reconsiderar D-048 para dar Manager a Locations (descartado: erosiona la separación de ejes por un caso acotado).
+**Consecuencias:** El custodio-área reutiliza lo ya construido en B2 (Managers de Department). **Consecuencia a manejar en B3+B4**: como tanto la responsiva individual como el resguardo de área terminan siendo check-out a un User, la **variante de documento no la distingue Snipe-IT** — la elige el operador según si la persona recibe el equipo para uso personal (individual, con responsabilidad patrimonial) o como responsable de área (resguardo, sin ella). Ver D-056.
+
+---
+
+## D-059 — Evaluación de alternativas de herramienta en instancia (B2.7): EZOffice y GLPI descartadas; Snipe-IT ratificada
+
+**Estado:** vigente — **ratifica D-002**
+**Contexto:** Tras acumular en B2.7 varios hallazgos de que el diseño de B0 asumió capacidades que Snipe-IT no tiene, surgió la duda legítima (arrastrada desde B2) de si la elección de herramienta fue correcta. Se hizo la evaluación consciente de alternativas que faltó en B0, contra 12 criterios ponderados derivados de las causas raíz (D-001) y del flujo real. Se evaluaron **en instancia** (no de gabinete) las dos candidatas con mejor puntaje potencial.
+**Decisión:** Se **ratifica Snipe-IT** (D-002). Hallazgos de instancia: **EZOffice** — estados fijos no ampliables (no se puede crear "En tránsito"), solo dos destinos de check-out (Member/Location), sin modelo asociable al activo, check-out masivo solo a Location: **peor que Snipe-IT en el core**. **GLPI** — la asignación de equipo a usuario es **relacional (editar un campo Usuario en la ficha), no un check-out transaccional** que registre el movimiento como acto de trabajo (contra P2); orientada a tickets/CMDB, enredada con Entities/recursividad: **peor que Snipe-IT en la custodia core**. De las tres herramientas evaluadas a fondo, Snipe-IT es la que mejor modela la custodia transaccional que es el corazón del proyecto.
+**Alternativas consideradas:** (en la propia evaluación) EZOfficeInventory (trial 15 días, ~$475/mes a 3000 ítems — presupuesto viable, pero descartada por capacidades); GLPI (open-source gratuito, mencionada por un técnico — descartada por capacidades). Se dejó fuera reevaluar suites enterprise (sobradas/caras, sin cambio desde B0).
+**Consecuencias:** La duda de herramienta queda **cerrada con evidencia de instancia**, no por inercia. Los defectos de Snipe-IT (capa documental, reportes, custodios múltiples, fricción de estados) son reales pero **rodeables y ya mapeados**; las alternativas fallan en algo más fundamental (el concepto mismo de custodia transaccional). El costo de migrar (tirar B1+B2 validados) no se justifica. El camino es rediseñar los procesos a las capacidades reales de Snipe-IT (bloque B3+B4).
+
+---
+
+*DECISIONS.md v1.5 — Actualizado en B2.7 (auditoría de viabilidad y evaluación de herramienta). Últimos IDs: D-059. Las decisiones no se reescriben; se agregan y se referencian.*

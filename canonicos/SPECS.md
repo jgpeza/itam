@@ -1,9 +1,9 @@
 # SPECS.md — Especificación y diseño del sistema de gestión de activos de TI
 
-**Versión:** 1.3
+**Versión:** 1.4
 **Estado:** Vigente
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño
+**Cierre de:** B0-Diseño · **Actualizado:** B2.7
 
 > Este documento es la fuente de verdad del **diseño**: qué se va a implementar y cómo.
 > El detalle de *por qué* se decidió cada cosa vive en DECISIONS.md (referencias D-xxx).
@@ -250,8 +250,10 @@ Esto da trazabilidad completa sin modelar el proceso administrativo (que sigue f
 | Estado | Significado | Custodio |
 |---|---|---|
 | **En almacén** | Disponible para asignar/reasignar | Ninguno (almacén) |
-| **Pendiente de asignar (tránsito)** | Salió de almacén, en poder del técnico, sin colocar aún | Técnico |
-| **Asignado** | En uso por su custodio final | Empleado/cliente/espacio/área |
+| **En tránsito (técnico)** ⟵ *renombrado en B2.7 desde "Pendiente de asignar"* | En poder de un técnico temporalmente (salida de almacén, retorno de devolución, o reubicación cliente-cliente). Estado **único** de tránsito, Status Type Deployable (D-055) | Técnico |
+| **Asignado** *(no es status label — ver nota)* | En uso por su custodio final | Empleado/cliente/espacio/área |
+
+> **Nota B2.7 (D-055):** "Asignado" **no se materializa como status label** en Snipe-IT. Al hacer check-out de un activo Deployable, Snipe-IT le sobrepone el meta-estado automático **"Deployed"** y conserva visible el label previo. La distinción tránsito/asignado se obtiene por el **tipo de custodio** (técnico vs. custodio final), no por el label. Consecuencia: la vista de estado no refleja limpiamente "asignado" (M-018). El mapeo completo de cada estado a su Status Type de Snipe-IT está en **D-055**.
 | **En reparación** | Interna o con proveedor; el sistema recuerda el origen | (recuerda origen) |
 | **Pendiente de devolución a arrendadora** | Recuperado, aguardando salida hacia la arrendadora | Almacén (si en almacén) o área responsable (si en datacenter externo) |
 | **Devuelto a arrendadora** | Salió definitivamente hacia la arrendadora (fin de arrendamiento) | Ninguno (fuera del parque) |
@@ -399,8 +401,10 @@ Los tres artefactos marcados "por diseñar" (carta de resguardo de área, acuse 
 
 ### 10.1 Responsivas en Snipe-IT (ver D-022)
 
-- Se implementan con la **función EULA nativa** de Snipe-IT: logo (branding), texto legal de la responsiva, datos del activo autocompletados (asset tag, serie, modelo, fecha, custodio), y **firma digital** capturada en pantalla/táctil, guardada como PDF firmado.
-- **Dos variantes por categoría:** responsiva individual (con responsabilidad patrimonial) y carta de resguardo de área (sin responsabilidad patrimonial). Snipe-IT permite texto de EULA específico por categoría, lo que soporta las dos variantes.
+> ⚠️ **REVISADO en B2.7 (D-056) — el mecanismo de abajo YA NO APLICA.** La validación en instancia desmintió que el EULA nativo sirviera para las responsivas de este diseño (variante por custodio no por categoría; se dispara en todo check-out incluido el tránsito; texto no editable al vuelo; firma por activo no por evento). Además **Legal prefiere firma en papel** (M-001 resuelto). **Nuevo mecanismo:** los documentos se generan/firman **en papel**, se **escanean** y se **adjuntan** al activo vía la sección **Files** de Snipe-IT (PDF, autoría y fecha registradas). El folio amarra los activos de un mismo evento. El control de cumplimiento es **detectivo + muestreo** (D-057), no candado nativo. El detalle multi-activo (folio vs. duplicado) se decide en el bloque de rediseño B3+B4 (M-019). El texto original se conserva abajo como registro histórico del diseño B0.
+
+- ~~Se implementan con la **función EULA nativa** de Snipe-IT~~ *(reemplazado, ver nota)*: logo (branding), texto legal de la responsiva, datos del activo autocompletados (asset tag, serie, modelo, fecha, custodio), y **firma digital** capturada en pantalla/táctil, guardada como PDF firmado.
+- **Dos variantes:** responsiva individual (con responsabilidad patrimonial) y carta de resguardo de área (sin responsabilidad patrimonial). ⚠️ **CORREGIDO en B2.7 (D-056):** el diseño original decía "Snipe-IT permite EULA por categoría, lo que soporta las dos variantes" — **esto es falso**: la variante depende del **custodio** (empleado→individual, área→resguardo), no de la categoría; una misma categoría (p. ej. laptop) puede ir a ambos. El EULA nativo se ata a categoría y **no** puede distinguir por custodio. Por esto y otros tres motivos (ver D-056), las responsivas **ya no se implementan con el EULA nativo**.
 - La responsiva actual de CENCOR (validada) encaja: título + tabla de equipos + 3 párrafos de compromiso + firma. El "No. Inv. CENCOR" = asset tag nativo.
 - **Documentos multi-activo:** el check-out masivo asigna varios activos en una operación; el folio común los amarra al mismo documento. Granularidad por activo se conserva.
 - **Pendientes con Legal** (ver M-xxx): (1) qué del formato es requisito vs. adaptable; (2) crítico: validez de la firma digital vs. exigencia de firma autógrafa en papel. El editor del texto de EULA es texto plano (markdown), no editor rico; si Legal exige formato corporativo elaborado, se personaliza la plantilla PDF (código, open source) — decisión diferida hasta tener el requisito real.
@@ -477,4 +481,4 @@ Las fases 2 y 3 no se detallan por adelantado (P6): se aterrizan cuando la fase 
 
 ---
 
-*SPECS.md v1.3 — Actualizado en B2. Fuente de verdad del diseño. Las justificaciones viven en DECISIONS.md.*
+*SPECS.md v1.4 — Actualizado en B2.7 (revisiones por hallazgos de instancia: §6 estados D-055, §10 responsivas D-056). Fuente de verdad del diseño. Las justificaciones viven en DECISIONS.md.*

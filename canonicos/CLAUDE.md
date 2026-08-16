@@ -1,8 +1,8 @@
 # CLAUDE.md — Contexto operativo del proyecto
 
-**Versión:** 1.1
+**Versión:** 1.3
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño · **Actualizado:** B1
+**Cierre de:** B0-Diseño · **Actualizado:** B2.7
 
 > Contexto operativo (metodología §3, §4.2): herramientas, actores, accesos, convenciones y
 > restricciones. Este documento dice *cómo se trabaja el proyecto*; el *qué* está en SPECS,
@@ -55,6 +55,7 @@ Implementar la gestión de activos de hardware del área de Infraestructura de T
 - **Decisiones con recomendación marcada:** al trasladar una decisión, acompañarla siempre de recomendación y justificación breve (metodología §12).
 - **Consensuar antes de redactar:** no arrancar un bloque redactando el entregable; cerrar primero las decisiones abiertas (metodología §13.5).
 - **Gate de lectura de fuentes:** antes de proponer/confirmar/cuestionar algo ya documentado (D-xxx, SPECS, M-xxx), abrir y leer la fuente en el canónico, en el mismo turno; citar la fuente; si no se leyó, declararlo (metodología §1g, §4.4). Verificar vigencia (§4.4d).
+- **Validar en la instancia, no en la documentación (lección dura de B2.7):** la documentación de la herramienta (y la memoria de Claude sobre ella) **miente o promete de más**. Toda capacidad de Snipe-IT que el diseño dé por sentada debe **probarse en la instancia con activos desechables** antes de comprometer diseño encima. En B2.7 esto destapó cuatro supuestos falsos sobre el EULA, la ausencia de candados, y descartó dos herramientas alternativas que "en el papel" ganaban. Regla: **para afirmar que la herramienta hace X, se probó X en la instancia** — no se dedujo de la doc. Aplica también a Claude: si Claude va a guiar pasos en una herramienta, que sea con la fuente verificada (doc oficial vía web) o pidiendo al usuario que reporte lo que ve, no de memoria.
 - **Nomenclatura de catálogos (D-047):** Title Case como regla general (ej. "Dell Leasing Mexico", "En almacén"), respetando la grafía oficial de marcas (ASUS, GIGABYTE) y las siglas en mayúscula (BIVA, CSC, EMX, MEI, PIP). Terminología: "unidad de negocio" = empresa/Company; "área" = Department (ejes independientes, D-048).
 - **Grupos de permisos (D-025, D-053):** los tres grupos en Snipe-IT se llaman **Administrador** (Superadmin), **Operación de Activos** (renombrado en B2 desde "Técnicos de infraestructura", D-051) y **Almacén**. Nota: en la tabla de actores (§2) "Técnicos de infraestructura" sigue nombrando al **rol humano** (las ~20 personas del área); "Operación de Activos" es el **grupo de permisos** en la herramienta. No confundir el rol con el grupo.
 
@@ -105,4 +106,4 @@ Los HANDOFF **no se versionan** (son transicionales); van a `handoffs/` con `.gi
 
 ---
 
-*CLAUDE.md v1.2 — Actualizado en B2. Contexto operativo vivo.*
+*CLAUDE.md v1.3 — Actualizado en B2.7 (lección: validar en instancia). Contexto operativo vivo.*

@@ -1,8 +1,8 @@
 # MAINTENANCE.md — Backlog de pendientes
 
-**Versión:** 1.1
+**Versión:** 1.3
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B0-Diseño · **Actualizado:** B1-Puesta en marcha
+**Cierre de:** B0-Diseño · **Actualizado:** B2.7-Auditoría de viabilidad y evaluación de herramienta
 
 > Backlog de hallazgos y pendientes identificados pero NO resueltos (metodología §9).
 > Formato de item: M-NNN, título, categoría, severidad, descripción, bloque donde se detectó, estado.
@@ -14,10 +14,11 @@
 ## M-001 — Validez de la firma digital de responsivas (consulta a Legal)
 
 - **Categoría:** pendiente de definición
-- **Severidad:** alta — **bloqueante de B5.5** (campaña de regularización de responsivas)
-- **Detectado en:** B0-Diseño
-- **Descripción:** La responsiva actual se definió con Legal. Falta que Legal resuelva si acepta que la responsiva se firme **digitalmente** en Snipe-IT (firma capturada en pantalla/táctil, PDF firmado) con validez para la empresa, o si exige **firma autógrafa en papel**. Si exige papel, el flujo de responsivas cambia (imprimir → firmar a mano → escanear → adjuntar) y la campaña de regularización (B5.5) se vuelve mucho más pesada. Debe resolverse **antes** de arrancar B5.5, para no generar cientos de responsivas de una forma que Legal luego rechace. Ver D-022, SPECS §10.1.
-- **Estado:** abierto
+- **Severidad:** ~~alta — bloqueante de B5.5~~ → **RESUELTO en B2.7**
+- **Detectado en:** B0-Diseño · **Resuelto en:** B2.7
+- **Descripción:** La responsiva actual se definió con Legal. Faltaba que Legal resolviera si aceptaba firma **digital** en Snipe-IT o exigía **firma autógrafa en papel**.
+- **Resolución (B2.7):** El manejo actual **es en papel y Legal lo prefiere así** — la firma física es suficiente e incluso preferida por Legal. El manejo digital había sido **propuesta nuestra** (se pensaba que ayudaría a la operación y forzaría el cumplimiento), no un requisito legal. Dado que además se verificó en instancia que Snipe-IT **no fuerza** el cumplimiento documental de todas formas (D-057), la premisa que justificaba lo digital se cae. **Decisión:** responsivas y acuses se manejan en papel + escaneo + adjunto (ver D-056). Esto **desbloquea B5.5** (ya no depende de una definición pendiente de Legal). Queda como cierre de M-001; el detalle de formato sigue en M-002.
+- **Estado:** resuelto
 
 ---
 
@@ -181,4 +182,54 @@
 
 ---
 
-*MAINTENANCE.md v1.2 — Actualizado en B2. Últimos IDs: M-017. Los items no se borran; se marcan resueltos. Se agregan con aprobación del responsable.*
+## M-018 — Fricción de estados: un activo asignado al custodio final se ve como "\<label previo\> + Deployed", no como "asignado"
+
+- **Categoría:** deuda de diseño / límite de herramienta
+- **Severidad:** media
+- **Detectado en:** B2.7 (validación del flujo de asignación en instancia)
+- **Descripción:** Al hacer check-out de un activo Deployable, Snipe-IT le sobrepone el meta-estado **"Deployed"** pero conserva visible el **status label de abajo** (el que tenía: "En almacén" o "En tránsito (técnico)"). Como no hay label "Asignado" (D-055 explica por qué no puede haberlo), un equipo con su custodio final se muestra como, p. ej., "En tránsito (técnico) + Deployed" o "En almacén + Deployed" — la vista de estado **no refleja limpiamente "asignado a custodio final"**. La distinción real tránsito/asignado se obtiene por el **tipo de custodio** (técnico vs. no-técnico), no por el label (D-055). Es uno de los "huecos core" a manejar en el rediseño B3+B4: decidir la mejor convención dentro de lo que Snipe-IT permite (p. ej. qué label fijar en el segundo movimiento, aceptando que dependerá de disciplina, o vivir con la imperfección de la vista y apoyarse en el custodio). Reevaluar vía API/custom si se vuelve crítico.
+- **Estado:** abierto
+
+---
+
+## M-019 — Multi-activo documental: ¿folio que amarra o PDF duplicado por activo? (decidir en B3+B4)
+
+- **Categoría:** pendiente de definición
+- **Severidad:** media
+- **Detectado en:** B2.7 (patrón documental)
+- **Descripción:** Los documentos físicos (responsiva, acuse, entrega de obsoletos) son **multi-activo** (un evento ampara varios equipos), pero Snipe-IT **no tiene entidad "evento"**: los adjuntos (Files) se cuelgan del **activo individual**. Queda por decidir en B3+B4 el patrón: (a) subir el PDF a **un activo ancla** del lote y en los demás registrar el **folio** como amarre consultable (respeta P5, no duplica, pero requiere validar que el folio agrupe bien al buscarlo); (b) **duplicar** el PDF en cada activo del lote (autocontenido pero redundante, contra P5; tolerable para lotes de 3-4 equipos). La trazabilidad de "quién tiene qué" NO depende del documento — la lleva Snipe-IT nativamente por activo (D-010/D-015) — así que el documento es solo respaldo legal, lo que relaja la exigencia. Pendiente: validar en instancia si el folio en un campo consultable agrupa los activos del evento.
+- **Estado:** abierto
+
+---
+
+## M-020 — Acuse de devolución y candados de cumplimiento no son nativos → reportes detectivos (diseñar en B3+B4, configurar en B7)
+
+- **Categoría:** deuda de diseño
+- **Severidad:** media-alta
+- **Detectado en:** B2.7 (validación de devolución/candados en instancia)
+- **Descripción:** Verificado en instancia (ver D-057): el check-in **no genera acuse firmable** (el EULA es exclusivo del check-out), **no exige evidencia de borrado** para cerrarse, y el check-out **no exige responsiva firmada**. El cumplimiento se logrará por **control detectivo**: reportes que cacen (1) activos asignados sin responsiva adjunta; (2) devoluciones cerradas sin evidencia de borrado adjunta (para categorías que lo requieren, D-008/D-021); (3) equipos sin folio de documento; (4) "pendientes de devolución a arrendadora" (dolor económico raíz). Estos reportes se **diseñan** en el rediseño B3+B4 y se **configuran** en B7. Ligado a M-004 (evidencia de borrado) y a la debilidad de reportes de Snipe-IT (verificar alcance del reporting nativo; ver M-021).
+- **Estado:** abierto
+
+---
+
+## M-021 — Reporte de aging de tránsito y otros reportes: alcance del reporting nativo de Snipe-IT sin verificar
+
+- **Categoría:** verificación pendiente
+- **Severidad:** media
+- **Detectado en:** B2.7 (tendencia observada, no probada a fondo)
+- **Descripción:** El diseño necesita reportes que Snipe-IT podría no dar nativamente: **aging de tránsito** ("activos cuyo custodio es un técnico, ordenados por días desde el check-out", ancla de D-055), vencimientos de arrendamiento por rango, pendientes de devolución, y los reportes detectivos de M-020. En B2.7 no se probó a fondo el reporting, pero la tendencia (reporting nativo flojo) sugiere que varios requerirán **exportación + procesamiento externo** o **API**. Verificar en B3+B4/B7 qué se logra nativo y qué necesita apoyo externo. No bloquea el rediseño de flujos, pero condiciona B7.
+- **Estado:** abierto
+
+---
+
+## M-022 — Modelo de alta de clientes (Fase 2) sin revolverlos con usuarios internos
+
+- **Categoría:** alcance futuro (Fase 2)
+- **Severidad:** media (para Fase 2)
+- **Detectado en:** B2.7
+- **Descripción:** Para Fase 2 (hardware en clientes) hay que definir cómo se dan de alta los **clientes** como custodios sin mezclarlos con los usuarios internos en el mismo catálogo de Users (sería "sucio"). El custodio-cliente no es un User: es una **entidad** (institución) + **sitio** + **contacto** que firma el acuse (D-009), modelo distinto al de empleados. Preguntas abiertas: ¿partición/segmentación separada?; ¿aplica aquí algún aislamiento de vista que para *empresas propietarias* se descartó (D-041, FMCS), dado que la pregunta cliente vs. interno es distinta de empresa propietaria? Nota: el patrón documental validado en B2.7 (papel + adjunto en Files) también servirá para el acuse de instalación de cliente; lo que falta es el **modelo de datos** del custodio-cliente. No se resuelve ahora (Fase 1 acotada, D-024); se retoma al diseñar Fase 2.
+- **Estado:** abierto
+
+---
+
+*MAINTENANCE.md v1.3 — Actualizado en B2.7. Últimos IDs: M-022. M-001 resuelto. Los items no se borran; se marcan resueltos. Se agregan con aprobación del responsable.*

@@ -1,8 +1,8 @@
 # BLOCKS.md — Plan de bloques
 
-**Versión:** 1.1
+**Versión:** 1.3
 **Proyecto:** Gestión de Activos de TI (Infraestructura) sobre Snipe-IT
-**Cierre de:** B1-Puesta en marcha
+**Cierre de:** B1 · **Actualizado:** B2.7
 
 > Plan de bloques de alcance acotado (metodología §5). Cada bloque cierra con entregable
 > validado o configuración funcional, y con el ritual de canónicos (§10). El orden respeta:
@@ -21,8 +21,8 @@
 | B0 | Diseño | **Cerrado** |
 | B1 | Puesta en marcha y modelo de datos | **Cerrado** |
 | B2 | Roles, permisos y usuarios | **Cerrado** |
-| B3 | Flujo de asignación | Pendiente |
-| B4 | Flujo de devolución | Pendiente |
+| B2.7 | Auditoría de viabilidad y evaluación de herramienta | **Cerrado** |
+| B3+B4 | Rediseño integral de asignación y devolución sobre capacidades reales de Snipe-IT | Pendiente (siguiente) |
 | B5 | Carga masiva y reconciliación física | Pendiente |
 | B5.5 | Campaña de regularización de responsivas | Pendiente |
 | B6 | Amarre CACEN y conciliación Oracle | Pendiente |
@@ -78,23 +78,42 @@
 
 ---
 
-## B3 — Flujo de asignación
+## B2.7 — Auditoría de viabilidad y evaluación de herramienta ✓ CERRADO
 
-**Alcance:** Configurar check-out; custodia de tránsito del técnico (dos movimientos, D-007/D-012); aging de tránsito; responsivas vía función EULA (dos variantes: individual y resguardo de área, D-022); acuse de instalación de cliente. **Diseñar los artefactos nuevos**: carta de resguardo de área, acuse de instalación de cliente (SPECS §10). Aceptación/rechazo. Pase de salida (condición Torre Esmeralda II, D-020).
+**Origen:** mini-bloque que emergió al arrancar B3. Al validar en instancia las primeras piezas del flujo de asignación, se detectó que el diseño de B0 asumió capacidades que Snipe-IT no tiene. En lugar de descubrir los choques de a uno bloque por bloque, se hizo un barrido consciente de supuestos (B3+B4) y una evaluación de herramienta contra alternativas — la validación que faltó en B0 (que saltó la PoC, D-026).
 
-**Depende de:** B1, B2. **Bloqueo parcial:** el formato de responsiva depende de M-001/M-002 (Legal) para su forma final; se puede avanzar la mecánica y ajustar el texto.
-**Entrega a B4/B5.5:** el mecanismo de responsiva funcionando.
-**Cierre cuando:** se puede asignar un equipo de punta a punta con su responsiva.
+**Alcance ejecutado:**
+- **Inventario de supuestos B3+B4** contra la instancia real, clasificados en verificado / desmentido / sin verificar.
+- **Cuatro hallazgos sobre el EULA nativo** (desmienten D-022): variante por categoría y no por custodio; disparo en todo check-out incluido el tránsito; texto no editable al vuelo; firma por activo y no por evento.
+- **Candados de cumplimiento no nativos** (D-057): el check-out se completa sin firma, el check-in sin evidencia, y no hay acuse de devolución nativo.
+- **Patrón documental validado**: la sección Files de Snipe-IT adjunta PDF (25 MB) con autoría y fecha → habilita "papel + escaneo + adjunto" (D-056).
+- **Fricción de estados** confirmada (D-055/M-018) y **custodio-área** resuelto (D-058).
+- **Evaluación de herramienta en instancia** (D-059): EZOffice y GLPI descartadas; **Snipe-IT ratificada** (D-002).
+
+**Decisiones producidas:** D-055 (mapeo de estados), D-056 (documental por fuera, revisa D-022), D-057 (candados → detectivo + muestreo), D-058 (custodio-área = Manager), D-059 (ratificación de herramienta). **Deudas nuevas:** M-018 a M-022. **Resuelta:** M-001 (Legal prefiere papel).
+
+**Resultado / veredicto:** Snipe-IT se queda. Cubre el **core de custodia** (lo validado en B1/B2 y aquí); sus huecos están en la **capa documental, reportes, custodios múltiples y fricción de estados**, todos **rodeables** y ahora mapeados. Ninguna alternativa evaluada en instancia lo supera en el core. El camino es **rediseñar los procesos a las capacidades reales de Snipe-IT** (bloque siguiente).
+
+**Cierre:** veredicto entregado y canónicos actualizados. No se configuró nada definitivo en la instancia (solo pruebas con activos desechables, revertidas).
 
 ---
 
-## B4 — Flujo de devolución
+## B3+B4 — Rediseño integral de asignación y devolución sobre capacidades reales de Snipe-IT
 
-**Alcance:** Configurar check-in por activo; acuse de devolución (**artefacto nuevo por diseñar**, D-015); borrado seguro con evidencia adjunta obligatoria (condicionado por categoría, D-021); estados de destino (almacén, baja con candado, reparación); rama de daño/pérdida; fin de arrendamiento con sus tres desenlaces y custodio de espera (D-029/D-030/D-033); reubicación cliente-cliente (D-018); registro de cambio de modalidad como evento (D-038).
+**Por qué integral (B3 y B4 juntos):** asignación y devolución **comparten los mismos huecos core** (estado de tránsito, patrón documental, candados por proceso, fricción del estado "asignado"). Diseñarlos por separado arriesga resolver el mismo problema de formas incompatibles y poner el proyecto en riesgo si B4 no funciona tras invertir en B3. Se diseñan juntos para que ambos queden bien y coherentes. **Reemplaza a los antiguos B3 (Flujo de asignación) y B4 (Flujo de devolución)**, replanteados a la luz de lo aprendido en B2.7.
 
-**Depende de:** B1, B2, B3. Requiere M-003 (formato de evidencia de borrado) para cerrar bien la parte de borrado.
-**Entrega a B5.5/B7:** el ciclo de devolución completo.
-**Cierre cuando:** se puede devolver un equipo con todo su rastro (check-in, acuse, borrado con evidencia, destino).
+**Alcance:** Rediseñar, ya conociendo a fondo Snipe-IT, los procesos de SPECS §7 (asignación) y §8 (devolución) a lo que la herramienta **sí** puede hacer, resolviendo del mejor modo posible los huecos core:
+- **Estados**: implementar el mapeo de D-055 (En tránsito único, meta-estado Deployed, aging por custodio) y decidir la mejor convención para el hueco del estado "asignado" que se atora (M-018).
+- **Asignación**: dos movimientos (D-007/D-012), custodia de tránsito, aceptación/declinación (por proceso, ya que el candado no es nativo), pase de salida (D-020).
+- **Devolución**: check-in por activo, destinos, rama daño/pérdida, fin de arrendamiento con sus tres desenlaces y custodio de espera (D-029/D-030/D-033), reubicación cliente-cliente (D-018), cambio de modalidad como evento (D-038).
+- **Manejo documental** (D-056): diseñar el patrón papel+escaneo+adjunto para los artefactos (responsiva individual, resguardo de área, acuse de devolución, entrega de obsoletos a almacén, pase de salida), incluyendo la decisión multi-activo (folio vs. duplicado, M-019). Diseñar los artefactos nuevos (carta de resguardo de área, acuse de devolución, acuse de instalación de cliente — este último se diseña pero su modelo de custodio-cliente es Fase 2).
+- **Control detectivo** (D-057): diseñar los reportes que cazan incumplimientos (sin responsiva, sin evidencia de borrado, sin folio, pendientes de devolución) para configurar en B7.
+- **Custodio-área** (D-058): check-out al Manager; convención para distinguir variante de documento.
+
+**Depende de:** B1, B2, B2.7. **Ya NO bloqueado por Legal** (M-001 resuelto: papel).
+**Decisiones abiertas a consensuar al inicio** (antes de configurar): (1) convención para el estado "asignado" (M-018); (2) patrón multi-activo documental (M-019); (3) mecánica de los dos movimientos y de la declinación por proceso; (4) diseño de los artefactos documentales; (5) lista de reportes detectivos. Recordar invariantes: registro consecuencia del trabajo (P2), un solo lugar por cosa (P5), documento por evento con folio inmutable (D-010/D-015), sin PoC (D-026), flujos antes que carga (D-027).
+**Entrega a B5/B5.5/B7:** asignación y devolución diseñadas y validadas end-to-end; artefactos definidos; reportes detectivos especificados.
+**Cierre cuando:** se puede asignar Y devolver un equipo de punta a punta, con su documento y su rastro, usando solo lo que Snipe-IT sí hace — probado con activos de prueba.
 
 ---
 
@@ -102,7 +121,7 @@
 
 **Alcance:** Limpiar y reconciliar los Excel actuales (no confiables). Cargar usuarios (primero). Cargar los ~2000 activos vía **import CSV** con su custodio actual, empresa propietaria, ubicación, y datos de arrendamiento (modalidad, contrato, vencimiento). **Reconciliación física** de arranque: confirmar equipo por equipo quién lo tiene realmente. El importador CSV hace checkout a personas/ubicaciones; para no-personas, checkout masivo.
 
-**Depende de:** B1 (universo construido), B3, B4 (flujos validados sobre el modelo). D-027: carga después de flujos.
+**Depende de:** B1 (universo construido), B3+B4 (flujos validados sobre el modelo). D-027: carga después de flujos.
 **Entrega a B5.5/B7:** el inventario real cargado.
 **Cierre cuando:** los ~2000 activos están en Snipe-IT con custodio reconciliado contra la realidad física.
 **Nota:** la reconciliación física y la regularización de responsivas (B5.5) se hacen en el **mismo pase** para no visitar dos veces al empleado.
@@ -122,7 +141,7 @@
 
 **Alcance:** Establecer la disciplina operativa que conecta cada movimiento CACEN con su check-out/check-in en Snipe-IT (por proceso, no técnico, D-006). Definir formato y cadencia de la conciliación mensual del custodio hacia Oracle (D-005). Coordinación ligera de concurrencia entre instaladores (D-013/M-010).
 
-**Depende de:** B3, B4 (flujos operando).
+**Depende de:** B3+B4 (flujos operando).
 **Cierre cuando:** el proceso convive de forma estable con Compras/Activos y se produce la primera conciliación mensual a Oracle.
 
 ---
@@ -146,4 +165,4 @@ Replica para servidores y equipos de red (inventario más estático). Disparo de
 
 ---
 
-*BLOCKS.md v1.2 — Actualizado al cierre de B2. Se actualiza al cerrar cada bloque.*
+*BLOCKS.md v1.3 — Actualizado al cierre de B2.7 (auditoría y evaluación de herramienta; B3+B4 fusionados en rediseño integral). Se actualiza al cerrar cada bloque.*
